@@ -27,3 +27,6 @@ Thumbs.db
 Desktop.ini
 .idea/
 .vscode/
+
+# Keep archival icon sources outside Vite's public asset directory.
+public/icons/*-source.png

@@ -12,6 +12,47 @@ export function resolvePublicBase(command: 'serve' | 'build', mode: string): str
   return '/pomodoro-dial/';
 }
 
+export function createPwaManifest(publicBase: string) {
+  return {
+    name: 'Pomodoro Dial',
+    short_name: 'Pomodoro',
+    description: '以機械圓盤設定與專注的番茄倒數計時器',
+    theme_color: '#f3f1ec',
+    background_color: '#f3f1ec',
+    display: 'standalone' as const,
+    orientation: 'portrait-primary' as const,
+    start_url: publicBase,
+    scope: publicBase,
+    lang: 'zh-Hant',
+    icons: [
+      {
+        src: 'icons/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'any'
+      },
+      {
+        src: 'icons/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any'
+      },
+      {
+        src: 'icons/icon-maskable-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'maskable'
+      },
+      {
+        src: 'icons/icon-maskable-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable'
+      }
+    ]
+  };
+}
+
 export default defineConfig(({ command, mode }) => {
   const base = resolvePublicBase(command, mode);
 
@@ -21,39 +62,10 @@ export default defineConfig(({ command, mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icons/apple-touch-icon.png'],
-        manifest: {
-          name: 'Pomodoro Dial',
-          short_name: 'Pomodoro',
-          description: '以機械圓盤設定與專注的番茄倒數計時器',
-          theme_color: '#f3f1ec',
-          background_color: '#f3f1ec',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          start_url: base,
-          scope: base,
-          lang: 'zh-Hant',
-          icons: [
-            {
-              src: `${base}icons/icon-192.png`,
-              sizes: '192x192',
-              type: 'image/png'
-            },
-            {
-              src: `${base}icons/icon-512.png`,
-              sizes: '512x512',
-              type: 'image/png'
-            },
-            {
-              src: `${base}icons/icon-maskable-512.png`,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable'
-            }
-          ]
-        },
+        manifest: createPwaManifest(base),
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,txt}'],
+          globIgnores: ['icons/icon-*.png', 'icons/*-source.png'],
           cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
           skipWaiting: true,
