@@ -54,3 +54,5 @@ npm run build
 ## License
 
 Copyright © 2026 Gary Lab Studio. All rights reserved. See [LICENSE](LICENSE).
+Third-party components retain their original licenses; see
+[Third-Party Notices](public/THIRD_PARTY_NOTICES.txt).

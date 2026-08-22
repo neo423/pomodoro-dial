@@ -2,7 +2,11 @@ Copyright (c) 2026 Gary Lab Studio
 
 All rights reserved.
 
-No part of this software, including its source code, documentation, design, or
-assets, may be copied, modified, distributed, sublicensed, or used to create
-derivative works without prior written permission from the copyright holder,
-except where applicable law permits.
+This license applies only to the original source code, documentation, design,
+and assets created for Pomodoro Dial by Gary Lab Studio. Third-party components
+remain subject to their respective licenses, as listed in
+public/THIRD_PARTY_NOTICES.txt.
+
+No part of the Gary Lab Studio materials may be copied, modified, distributed,
+sublicensed, or used to create derivative works without prior written
+permission from the copyright holder, except where applicable law permits.
