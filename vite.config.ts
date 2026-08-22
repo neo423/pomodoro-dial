@@ -4,8 +4,16 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(({ command }) => {
-  const base = command === 'build' ? '/pomodoro-dial/' : '/';
+export function resolvePublicBase(command: 'serve' | 'build', mode: string): string {
+  if (command !== 'build' || mode === 'cloudflare') {
+    return '/';
+  }
+
+  return '/pomodoro-dial/';
+}
+
+export default defineConfig(({ command, mode }) => {
+  const base = resolvePublicBase(command, mode);
 
   return {
     base,

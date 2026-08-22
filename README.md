@@ -34,16 +34,16 @@ npm install
 npm run dev
 ```
 
-To test from another device on the same local network:
-
-```bash
-npm run dev -- --host 0.0.0.0
-```
-
 Create a production build with:
 
 ```bash
 npm run build
+```
+
+Create a Cloudflare Pages build with:
+
+```bash
+npm run build:cloudflare
 ```
 
 ## Browser limitations
