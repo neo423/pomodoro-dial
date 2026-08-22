@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f1ec" />
+    <script data-theme-bootstrap>
+      (() => {
+        let mode = 'light';
+        try {
+          const stored = JSON.parse(localStorage.getItem('pomodoroDial.preferences.v1'));
+          if (
+            stored &&
+            ['light', 'dark', 'auto'].includes(stored.themeMode) &&
+            typeof stored.soundEnabled === 'boolean' &&
+            typeof stored.vibrationEnabled === 'boolean'
+          ) {
+            mode = stored.themeMode;
+          }
+        } catch {
+          // A blocked or malformed preference safely falls back to light.
+        }
+        const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+        const theme = mode === 'dark' || (mode === 'auto' && prefersDark) ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themeMode = mode;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', theme === 'dark' ? '#1e1d1a' : '#f3f1ec');
+      })();
+    </script>
+    <meta name="description" content="以機械圓盤設定與專注的番茄倒數計時器" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Pomodoro" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <title>Pomodoro Dial</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

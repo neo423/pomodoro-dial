@@ -1,0 +1,54 @@
+import { memo } from 'react';
+
+const CENTER = 160;
+const NUMBER_RADIUS = 126;
+
+const ticks = Array.from({ length: 60 }, (_, index) => {
+  const minute = index + 1;
+  const major = minute % 5 === 0;
+  return {
+    minute,
+    major,
+    angle: minute * 6,
+    innerY: major ? 27 : 22
+  };
+});
+
+const numbers = Array.from({ length: 12 }, (_, index) => {
+  const minute = (index + 1) * 5;
+  const radians = (minute * 6 * Math.PI) / 180;
+  return {
+    minute,
+    x: Number((CENTER + NUMBER_RADIUS * Math.sin(radians)).toFixed(3)),
+    y: Number((CENTER - NUMBER_RADIUS * Math.cos(radians)).toFixed(3))
+  };
+});
+
+export const DialTicks = memo(function DialTicks() {
+  return (
+    <g className="dial-scale" aria-hidden="true">
+      <g className="dial-ticks">
+        {ticks.map(({ minute, major, angle, innerY }) => (
+          <line
+            key={minute}
+            className={`dial-tick ${major ? 'dial-tick--major' : 'dial-tick--minor'} ${
+              minute === 60 ? 'dial-tick--origin' : ''
+            }`}
+            x1={CENTER}
+            y1="12"
+            x2={CENTER}
+            y2={innerY}
+            transform={`rotate(${angle} ${CENTER} ${CENTER})`}
+          />
+        ))}
+      </g>
+      <g className="dial-numbers">
+        {numbers.map(({ minute, x, y }) => (
+          <text key={minute} x={x} y={y} textAnchor="middle" dominantBaseline="central">
+            {minute}
+          </text>
+        ))}
+      </g>
+    </g>
+  );
+});
