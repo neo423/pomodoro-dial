@@ -3,7 +3,8 @@ import { DialTicks } from './DialTicks';
 import { CenterKnob } from './CenterKnob';
 import { useDialInteraction } from './useDialInteraction';
 import type { TimerSnapshot } from './timer.types';
-import { formatRemainingTime } from './time';
+
+const SECTOR_RADIUS = 107;
 
 interface TimerDialProps {
   snapshot: TimerSnapshot;
@@ -36,6 +37,7 @@ export function TimerDial({
 
   return (
     <div className="timer-dial" data-state={snapshot.state}>
+      <div className="timer-dial__halo" aria-hidden="true" />
       <div className="timer-dial__edge" aria-hidden="true" />
       <svg
         className="timer-dial__face"
@@ -48,7 +50,7 @@ export function TimerDial({
         aria-valuetext={
           snapshot.state === 'idle'
             ? `${dialMinutes} 分鐘`
-            : formatRemainingTime(snapshot.remainingMilliseconds)
+            : `剩餘約 ${Math.ceil(snapshot.remainingMilliseconds / 60_000)} 分鐘`
         }
         aria-disabled={editingDisabled}
         tabIndex={editingDisabled ? -1 : 0}
@@ -68,9 +70,9 @@ export function TimerDial({
             x2="252"
             y2="270"
           >
-            <stop offset="0%" stopColor="var(--sector-red-light)" />
-            <stop offset="52%" stopColor="var(--sector-red-mid)" />
-            <stop offset="100%" stopColor="var(--sector-red-deep)" />
+            <stop offset="0%" stopColor="var(--sector-light)" />
+            <stop offset="52%" stopColor="var(--sector-mid)" />
+            <stop offset="100%" stopColor="var(--sector-deep)" />
           </linearGradient>
           <linearGradient
             id="timer-sector-occlusion-gradient"
@@ -159,9 +161,36 @@ export function TimerDial({
         </defs>
         <circle className="dial-face-base" cx="160" cy="160" r="151" />
         <circle className="dial-face-inset" cx="160" cy="160" r="147" />
-        <DialProgressSector angle={sectorAngle} />
-        <DialTicks />
+        <DialProgressSector angle={sectorAngle} radius={SECTOR_RADIUS} />
+        <DialTicks activeMinutes={Math.floor(sectorAngle / 6)} />
+        {snapshot.state === 'running' ? (
+          <line
+            className="dial-second-hand"
+            x1="160"
+            y1="96"
+            x2="160"
+            y2="16"
+            // Unwrapped, so the hand never sweeps backwards when it passes twelve o'clock.
+            style={{
+              transform: `rotate(${-6 * Math.ceil(snapshot.remainingMilliseconds / 1_000)}deg)`
+            }}
+            aria-hidden="true"
+          />
+        ) : null}
+        {snapshot.state === 'finished' ? null : (
+          <rect
+            className="dial-pointer"
+            x="157.5"
+            y="8"
+            width="5"
+            height="20"
+            rx="2.5"
+            transform={`rotate(${sectorAngle} 160 160)`}
+            aria-hidden="true"
+          />
+        )}
       </svg>
+      <div className="timer-dial__glass" aria-hidden="true" />
       <CenterKnob
         state={snapshot.state}
         selectedMinutes={snapshot.selectedMinutes}

@@ -3,14 +3,16 @@ import {
   DEFAULT_PREFERENCES,
   parsePreferences,
   PREFERENCES_STORAGE_KEY,
-  resolveTheme
+  resolveTheme,
+  THEME_COLORS
 } from './preferences';
-import type { PomodoroPreferences, ThemeMode } from './preferences';
+import type { PomodoroPreferences } from './preferences';
 
 export interface PreferencesController extends PomodoroPreferences {
-  setThemeMode: (mode: ThemeMode) => void;
-  toggleSound: () => void;
-  toggleVibration: () => void;
+  setPreference: <Name extends keyof PomodoroPreferences>(
+    name: Name,
+    value: PomodoroPreferences[Name]
+  ) => void;
 }
 
 function createInitialPreferences(): PomodoroPreferences {
@@ -37,6 +39,10 @@ export function usePreferences(): PreferencesController {
   }, [preferences]);
 
   useEffect(() => {
+    document.documentElement.dataset.colorway = preferences.colorway;
+  }, [preferences.colorway]);
+
+  useEffect(() => {
     const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     const applyTheme = () => {
       const theme = resolveTheme(preferences.themeMode, mediaQuery?.matches ?? false);
@@ -44,7 +50,7 @@ export function usePreferences(): PreferencesController {
       document.documentElement.dataset.themeMode = preferences.themeMode;
       document
         .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-        ?.setAttribute('content', theme === 'dark' ? '#1e1d1a' : '#f3f1ec');
+        ?.setAttribute('content', THEME_COLORS[theme]);
     };
 
     applyTheme();
@@ -61,25 +67,12 @@ export function usePreferences(): PreferencesController {
     return () => mediaQuery.removeListener(applyTheme);
   }, [preferences.themeMode]);
 
-  const setThemeMode = useCallback((themeMode: ThemeMode) => {
-    setPreferences((current) => ({ ...current, themeMode }));
-  }, []);
-
-  const toggleSound = useCallback(() => {
-    setPreferences((current) => ({ ...current, soundEnabled: !current.soundEnabled }));
-  }, []);
-
-  const toggleVibration = useCallback(() => {
-    setPreferences((current) => ({
-      ...current,
-      vibrationEnabled: !current.vibrationEnabled
-    }));
+  const setPreference = useCallback<PreferencesController['setPreference']>((name, value) => {
+    setPreferences((current) => ({ ...current, [name]: value }));
   }, []);
 
   return {
     ...preferences,
-    setThemeMode,
-    toggleSound,
-    toggleVibration
+    setPreference
   };
 }

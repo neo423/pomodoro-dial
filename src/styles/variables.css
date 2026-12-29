@@ -2,83 +2,196 @@
   color-scheme: light;
   font-family:
     Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
-    "Noto Sans TC", sans-serif;
+    "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
+  /* Page */
   --background: #f3f1ec;
-  --background-light: #f8f6f1;
-  --dial-body: #eeeae2;
-  --dial-highlight: #faf8f3;
-  --dial-edge: #d8d2c7;
-  --dial-gradient-start: #fbf9f4;
-  --dial-gradient-middle: #eeeae2;
-  --dial-gradient-end: #e6e1d7;
-  --dial-shadow: rgba(30, 28, 24, 0.16);
+  --page-surface: linear-gradient(170deg, #fbfaf6 0%, #f3f1ec 45%, #e6e1d6 100%);
+  --glow-strength: 16%;
+  --text-primary: #292925;
+  --text-secondary: #625f58;
+
+  /* Dial body */
+  --dial-gradient-start: #fffdf8;
+  --dial-gradient-middle: #f1ede5;
+  --dial-gradient-end: #dfd9cd;
+  --dial-rim: rgba(111, 104, 92, 0.34);
+  --dial-rim-surface: linear-gradient(145deg, #fffdf8, #cfc8ba);
+  --dial-shadow:
+    0 2.4rem 3.4rem rgba(62, 52, 38, 0.24), 0 0.7rem 1.1rem rgba(62, 52, 38, 0.16);
+  --dial-edge-shadow:
+    inset 0 0.35rem 0.6rem rgba(62, 52, 38, 0.2), inset 0 -0.12rem 0.2rem rgba(255, 255, 255, 0.9);
+  --dial-face-stroke: rgba(102, 95, 83, 0.2);
+  --dial-face-inset: rgba(255, 255, 255, 0.7);
+  --knurl-high: #f6f2e9;
+  --knurl-low: #beb6a6;
+  --knurl-shine: rgba(255, 255, 255, 0.85);
+  --knurl-shade: rgba(70, 60, 45, 0.34);
+  --glass-shine: rgba(255, 255, 255, 0.14);
   --tick-primary: #292925;
   --tick-secondary: #77746d;
-  --timer-red: #c9362b;
-  --timer-red-dark: #aa2e26;
-  --sector-red-light: #d9574b;
-  --sector-red-mid: #c63a30;
-  --sector-red-deep: #a72c26;
-  --sector-recess-bed: #741f1b;
-  --sector-occlusion: #641916;
-  --sector-wall-shadow: #75241f;
-  --sector-edge-highlight: #f2a095;
-  --sector-contact-shadow: #49120f;
-  --sector-contact-highlight: #f5aca1;
-  --text-primary: #292925;
-  --text-secondary: #66635d;
-  --focus-ring: rgba(201, 54, 43, 0.48);
-  --page-glow: rgba(255, 255, 255, 0.72);
-  --page-gradient-end: #eeebe5;
-  --panel-surface: rgba(239, 235, 226, 0.88);
-  --panel-border: rgba(105, 98, 87, 0.14);
-  --panel-shadow: rgba(49, 44, 37, 0.08);
-  --control-surface: rgba(255, 255, 255, 0.42);
-  --control-border: rgba(105, 98, 87, 0.14);
-  --control-active: #f8f5ef;
-  --control-shadow: rgba(48, 43, 36, 0.1);
+
+  /* Center knob */
+  --knob-border: rgba(119, 111, 97, 0.5);
+  --knob-ring: rgba(255, 255, 255, 0.8);
+  --knob-ring-shade: rgba(93, 84, 68, 0.16);
+  --knob-divider: rgba(93, 87, 77, 0.24);
+  --knob-surface:
+    radial-gradient(circle at 34% 22%, rgba(255, 255, 255, 0.9), transparent 46%),
+    conic-gradient(
+      from 20deg,
+      #fbf9f4,
+      #e3ddd1 12%,
+      #f7f4ed 25%,
+      #dcd5c8 38%,
+      #f3efe7 50%,
+      #d9d2c4 63%,
+      #f6f3ec 75%,
+      #e0dacd 88%,
+      #fbf9f4
+    );
+  --knob-shadow:
+    0 1.3rem 1.6rem rgba(41, 32, 20, 0.32), 0 0.35rem 0.45rem rgba(41, 32, 20, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -0.2rem 0.35rem rgba(78, 70, 58, 0.16);
+  --knob-shadow-pressed:
+    0 0.6rem 0.8rem rgba(41, 32, 20, 0.28), 0 0.18rem 0.26rem rgba(41, 32, 20, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.86), inset 0 -0.12rem 0.24rem rgba(78, 70, 58, 0.16);
+
+  /* Controls */
+  --control-surface: rgba(255, 255, 255, 0.62);
+  --control-border: rgba(105, 98, 87, 0.18);
+  --control-active: #fffdf9;
+  --control-track: rgba(105, 98, 87, 0.11);
+  --control-shadow: rgba(48, 43, 36, 0.14);
+  --control-highlight: rgba(255, 255, 255, 0.9);
+  --toggle-off: #b1ab9f;
+  --card-surface: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.42));
+  --card-shadow: 0 0.8rem 1.8rem rgba(62, 52, 38, 0.09);
+  --bar-neutral: #a59d8e;
+  --bar-track: rgba(105, 98, 87, 0.12);
+  --sheet-surface: #f8f6f1;
+  --sheet-shadow: 0 -0.5rem 3rem rgba(49, 44, 37, 0.2);
+  --sheet-backdrop: rgba(41, 37, 31, 0.36);
   --divider: rgba(96, 89, 78, 0.14);
+
+  /* Colorways: one color each, everything else is mixed from it below. */
+  --tomato: #c9362b;
+  --ocean: #1f5f8b;
+  --amber: #96600f;
+  --plum: #7d4079;
+  --leaf: #4f7550;
+  --focus-accent: var(--tomato);
 }
 
+/* True black: on OLED screens these pixels are switched off. */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --background: #1e1d1a;
-  --background-light: #292722;
-  --dial-body: #37342f;
-  --dial-highlight: #4b4740;
-  --dial-edge: #575249;
-  --dial-gradient-start: #4a463f;
-  --dial-gradient-middle: #37342f;
-  --dial-gradient-end: #292722;
-  --dial-shadow: rgba(0, 0, 0, 0.4);
-  --tick-primary: #f0ebe1;
-  --tick-secondary: #9c978e;
-  --timer-red: #ca493d;
-  --timer-red-dark: #a9362e;
-  --sector-red-light: #d1554a;
-  --sector-red-mid: #bc3b33;
-  --sector-red-deep: #902b26;
-  --sector-recess-bed: #481512;
-  --sector-occlusion: #2b0b09;
-  --sector-wall-shadow: #210706;
-  --sector-edge-highlight: #dd8279;
-  --sector-contact-shadow: #170403;
-  --sector-contact-highlight: #d98a81;
-  --text-primary: #f1ede4;
-  --text-secondary: #bdb6aa;
-  --focus-ring: rgba(218, 87, 74, 0.58);
-  --page-glow: rgba(244, 232, 210, 0.07);
-  --page-gradient-end: #181714;
-  --panel-surface: rgba(48, 45, 40, 0.88);
-  --panel-border: rgba(244, 237, 225, 0.09);
-  --panel-shadow: rgba(0, 0, 0, 0.26);
-  --control-surface: rgba(255, 255, 255, 0.045);
-  --control-border: rgba(245, 238, 225, 0.1);
-  --control-active: #45413b;
-  --control-shadow: rgba(0, 0, 0, 0.28);
-  --divider: rgba(245, 238, 225, 0.09);
+  --background: #000000;
+  --page-surface: #000000;
+  --glow-strength: 20%;
+  --text-primary: #f5f5f3;
+  --text-secondary: #a8a8a6;
+
+  --dial-gradient-start: #2a2a2c;
+  --dial-gradient-middle: #17171a;
+  --dial-gradient-end: #0a0a0b;
+  --dial-rim: rgba(255, 255, 255, 0.12);
+  --dial-rim-surface: linear-gradient(145deg, #3a3a3d, #0c0c0d);
+  --dial-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --dial-edge-shadow:
+    inset 0 0.4rem 0.7rem rgba(0, 0, 0, 0.7), inset 0 -0.1rem 0.15rem rgba(255, 255, 255, 0.07);
+  --dial-face-stroke: rgba(255, 255, 255, 0.1);
+  --dial-face-inset: rgba(255, 255, 255, 0.06);
+  --knurl-high: #55555a;
+  --knurl-low: #131315;
+  --knurl-shine: rgba(255, 255, 255, 0.34);
+  --knurl-shade: rgba(0, 0, 0, 0.62);
+  --glass-shine: rgba(255, 255, 255, 0.075);
+  --tick-primary: #f0f0ee;
+  --tick-secondary: #7d7d80;
+
+  --knob-border: rgba(255, 255, 255, 0.16);
+  --knob-ring: rgba(255, 255, 255, 0.13);
+  --knob-ring-shade: rgba(0, 0, 0, 0.5);
+  --knob-divider: rgba(255, 255, 255, 0.15);
+  --knob-surface:
+    radial-gradient(circle at 34% 20%, rgba(255, 255, 255, 0.13), transparent 48%),
+    conic-gradient(
+      from 20deg,
+      #333336,
+      #1b1b1d 12%,
+      #2c2c2f 25%,
+      #161618 38%,
+      #28282b 50%,
+      #151517 63%,
+      #2d2d30 75%,
+      #1a1a1c 88%,
+      #333336
+    );
+  --knob-shadow:
+    0 1.2rem 1.6rem rgba(0, 0, 0, 0.75), 0 0.3rem 0.5rem rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -0.2rem 0.35rem rgba(0, 0, 0, 0.4);
+  --knob-shadow-pressed:
+    0 0.5rem 0.8rem rgba(0, 0, 0, 0.7), 0 0.15rem 0.3rem rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -0.12rem 0.24rem rgba(0, 0, 0, 0.45);
+
+  --control-surface: #131315;
+  --control-border: rgba(255, 255, 255, 0.13);
+  --control-active: #38383b;
+  --control-track: #141416;
+  --control-shadow: rgba(0, 0, 0, 0.5);
+  --control-highlight: rgba(255, 255, 255, 0.07);
+  --toggle-off: #58585c;
+  --card-surface: linear-gradient(160deg, #161618, #0b0b0c);
+  --card-shadow: none;
+  --bar-neutral: #77777b;
+  --bar-track: rgba(255, 255, 255, 0.08);
+  --sheet-surface: #121214;
+  --sheet-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --sheet-backdrop: rgba(0, 0, 0, 0.7);
+  --divider: rgba(255, 255, 255, 0.1);
+
+  --tomato: #cf4337;
+  --ocean: #2b78ab;
+  --amber: #a3690f;
+  --plum: #a05a9d;
+  --leaf: #557a52;
+}
+
+:root[data-colorway='ocean'] {
+  --focus-accent: var(--ocean);
+}
+
+:root[data-colorway='amber'] {
+  --focus-accent: var(--amber);
+}
+
+:root[data-colorway='plum'] {
+  --focus-accent: var(--plum);
+}
+
+[data-phase='focus'] {
+  --accent: var(--focus-accent);
+}
+
+[data-phase='shortBreak'],
+[data-phase='longBreak'] {
+  --accent: var(--leaf);
+}
+
+[data-phase] {
+  --focus-ring: color-mix(in srgb, var(--accent) 72%, var(--text-primary));
+  --sector-light: color-mix(in srgb, var(--accent) 80%, white);
+  --sector-mid: var(--accent);
+  --sector-deep: color-mix(in srgb, var(--accent) 78%, black);
+  --sector-recess-bed: color-mix(in srgb, var(--accent) 52%, black);
+  --sector-occlusion: color-mix(in srgb, var(--accent) 40%, black);
+  --sector-wall-shadow: color-mix(in srgb, var(--accent) 46%, black);
+  --sector-edge-highlight: color-mix(in srgb, var(--accent) 45%, white);
+  --sector-contact-shadow: color-mix(in srgb, var(--accent) 26%, black);
+  --sector-contact-highlight: color-mix(in srgb, var(--accent) 42%, white);
+  --tick-lit: color-mix(in srgb, var(--accent) 88%, var(--text-primary));
 }

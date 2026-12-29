@@ -1,13 +1,15 @@
 import { stopVibration, vibrateIfSupported } from '../device/vibration';
-import { playCompletionChime } from './audio';
+import { playCompletionChime, releaseAudioSession, stopSoundPreview } from './audio';
+import type { AlarmTone } from './sounds';
 
 export interface AlarmOptions {
   soundEnabled: boolean;
   vibrationEnabled: boolean;
+  tone?: AlarmTone;
 }
 
 export interface AlarmDependencies {
-  playAlert: () => () => void;
+  playAlert: (tone?: AlarmTone) => () => void;
   vibrate: (pattern: number[]) => void;
   stopVibration: () => void;
   setTimer: (callback: () => void, delay: number) => number;
@@ -22,6 +24,14 @@ export interface AlarmController {
 
 const ALARM_CYCLE_MILLISECONDS = 2_200;
 const ALARM_VIBRATION_PATTERN = [220, 130, 220];
+
+function isSameTone(left?: AlarmTone, right?: AlarmTone): boolean {
+  return (
+    left?.sound === right?.sound &&
+    left?.volume === right?.volume &&
+    left?.ignoreSilentMode === right?.ignoreSilentMode
+  );
+}
 
 export function createAlarmController(dependencies: AlarmDependencies): AlarmController {
   let active = false;
@@ -51,7 +61,7 @@ export function createAlarmController(dependencies: AlarmDependencies): AlarmCon
 
     stopAudio();
     if (options.soundEnabled) {
-      stopActiveAudio = dependencies.playAlert();
+      stopActiveAudio = dependencies.playAlert(options.tone);
     }
     if (options.vibrationEnabled) {
       dependencies.vibrate([...ALARM_VIBRATION_PATTERN]);
@@ -69,7 +79,9 @@ export function createAlarmController(dependencies: AlarmDependencies): AlarmCon
         return;
       }
 
+      const toneChanged = !isSameTone(options.tone, nextOptions.tone);
       if (
+        !toneChanged &&
         options.soundEnabled === nextOptions.soundEnabled &&
         options.vibrationEnabled === nextOptions.vibrationEnabled
       ) {
@@ -89,7 +101,7 @@ export function createAlarmController(dependencies: AlarmDependencies): AlarmCon
 
       if (!hasActiveOutput()) {
         clearCycleTimer();
-      } else if (soundStarted || vibrationStarted || cycleTimer === null) {
+      } else if (soundStarted || vibrationStarted || (toneChanged && options.soundEnabled) || cycleTimer === null) {
         clearCycleTimer();
         runCycle();
       }
@@ -110,7 +122,7 @@ export function createAlarmController(dependencies: AlarmDependencies): AlarmCon
 }
 
 const sharedAlarmController = createAlarmController({
-  playAlert: () => playCompletionChime(),
+  playAlert: (tone) => playCompletionChime(tone),
   vibrate: (pattern) => vibrateIfSupported(pattern),
   stopVibration,
   setTimer: (callback, delay) => window.setTimeout(callback, delay),
@@ -118,9 +130,13 @@ const sharedAlarmController = createAlarmController({
 });
 
 export function startAlarm(options: AlarmOptions): void {
+  stopSoundPreview();
   sharedAlarmController.start(options);
 }
 
 export function stopAlarm(): void {
-  sharedAlarmController.stop();
+  if (sharedAlarmController.isActive()) {
+    sharedAlarmController.stop();
+    releaseAudioSession();
+  }
 }

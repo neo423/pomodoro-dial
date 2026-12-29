@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { KeyboardEventHandler, PointerEventHandler } from 'react';
+import type { KeyboardEventHandler, PointerEvent, PointerEventHandler } from 'react';
 import { vibrateIfSupported } from '../device/vibration';
-import { angleToMinute, pointToDialAngle } from './angle';
+import { angleToMinute, minuteDelta, pointToDialAngle } from './angle';
 import { clampMinutes } from './time';
 
 interface DialInteractionOptions {
@@ -19,25 +19,34 @@ interface DialInteractionHandlers {
   onKeyDown: KeyboardEventHandler<SVGSVGElement>;
 }
 
+interface DialDrag {
+  pointerId: number;
+  /** Minute mark currently under the pointer. */
+  position: number;
+  /** Unwrapped minutes, so the dial stops at 1 and 60 instead of jumping between them. */
+  travel: number;
+  moved: boolean;
+}
+
+function pointerMinute(event: PointerEvent<SVGSVGElement>): number {
+  return angleToMinute(pointToDialAngle(event, event.currentTarget.getBoundingClientRect()));
+}
+
 export function useDialInteraction({
   disabled,
   minutes,
   vibrationEnabled,
   onMinutesChange
 }: DialInteractionOptions): DialInteractionHandlers {
-  const dragging = useRef(false);
+  const drag = useRef<DialDrag | null>(null);
   const lastMinute = useRef(minutes);
 
   useEffect(() => {
     lastMinute.current = minutes;
   }, [minutes]);
 
-  const applyPointer = useCallback(
-    (event: React.PointerEvent<SVGSVGElement>) => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      const angle = pointToDialAngle(event, rect);
-      const nextMinute = angleToMinute(angle);
-
+  const applyMinute = useCallback(
+    (nextMinute: number) => {
       if (nextMinute === lastMinute.current) {
         return;
       }
@@ -53,28 +62,46 @@ export function useDialInteraction({
 
   const onPointerDown = useCallback<PointerEventHandler<SVGSVGElement>>(
     (event) => {
-      if (disabled) {
+      if (disabled || drag.current || event.button > 0) {
         return;
       }
 
-      dragging.current = true;
+      const position = pointerMinute(event);
+      drag.current = { pointerId: event.pointerId, position, travel: position, moved: false };
       event.currentTarget.setPointerCapture?.(event.pointerId);
-      applyPointer(event);
+      applyMinute(position);
     },
-    [applyPointer, disabled]
+    [applyMinute, disabled]
   );
 
   const onPointerMove = useCallback<PointerEventHandler<SVGSVGElement>>(
     (event) => {
-      if (!disabled && dragging.current) {
-        applyPointer(event);
+      const current = drag.current;
+      if (disabled || !current || current.pointerId !== event.pointerId) {
+        return;
       }
+
+      const position = pointerMinute(event);
+      const delta = minuteDelta(current.position, position);
+      if (delta === 0) {
+        return;
+      }
+
+      // Winding clockwise from twelve o'clock starts at zero, like a physical timer.
+      const windsFromTop = !current.moved && current.position === 60 && delta > 0;
+      current.travel = (windsFromTop ? 0 : current.travel) + delta;
+      current.position = position;
+      current.moved = true;
+      applyMinute(clampMinutes(current.travel));
     },
-    [applyPointer, disabled]
+    [applyMinute, disabled]
   );
 
   const finishPointer = useCallback<PointerEventHandler<SVGSVGElement>>((event) => {
-    dragging.current = false;
+    if (drag.current?.pointerId !== event.pointerId) {
+      return;
+    }
+    drag.current = null;
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -91,6 +118,10 @@ export function useDialInteraction({
         nextMinute = clampMinutes(minutes + 1);
       } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
         nextMinute = clampMinutes(minutes - 1);
+      } else if (event.key === 'PageUp') {
+        nextMinute = clampMinutes(minutes + 5);
+      } else if (event.key === 'PageDown') {
+        nextMinute = clampMinutes(minutes - 5);
       } else if (event.key === 'Home') {
         nextMinute = 1;
       } else if (event.key === 'End') {

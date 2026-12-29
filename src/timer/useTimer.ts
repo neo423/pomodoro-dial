@@ -2,90 +2,97 @@ import { useCallback, useEffect, useState } from 'react';
 import { startAlarm, stopAlarm } from './alarm';
 import { prepareCompletionAudio } from './audio';
 import {
-  acknowledgeFinished,
-  createTimerSnapshot,
-  editTimerDuration,
-  pauseTimer,
-  resetTimer,
-  startTimer,
-  tickTimer
-} from './timerMachine';
-import {
-  DEFAULT_DURATION_MINUTES,
-  LAST_DURATION_STORAGE_KEY,
-  readStoredMinutes
-} from './time';
-import type { TimerSnapshot } from './timer.types';
+  advanceSession,
+  createSession,
+  editSessionMinutes,
+  pauseSession,
+  resetSession,
+  restoreSession,
+  selectPhase,
+  serializeSession,
+  SESSION_STORAGE_KEY,
+  startSession,
+  tickSession
+} from './session';
+import type { PomodoroSession } from './session';
+import { DEFAULT_TONE } from './sounds';
+import type { AlarmTone } from './sounds';
+import { cancelTick, scheduleTick } from './ticker';
+import { LAST_DURATION_STORAGE_KEY, readStoredMinutes } from './time';
+import type { TimerPhase } from './timer.types';
 
 export interface TimerController {
-  snapshot: TimerSnapshot;
+  session: PomodoroSession;
   start: () => void;
   pause: () => void;
-  resume: () => void;
   reset: () => void;
   acknowledge: () => void;
+  startNext: () => void;
   setMinutes: (minutes: number) => void;
+  setPhase: (phase: TimerPhase) => void;
 }
 
-function createInitialSnapshot(): TimerSnapshot {
-  if (typeof window === 'undefined') {
-    return createTimerSnapshot(DEFAULT_DURATION_MINUTES);
-  }
-
+function createInitialSession(): PomodoroSession {
   try {
-    const stored = readStoredMinutes(window.localStorage.getItem(LAST_DURATION_STORAGE_KEY));
-    return createTimerSnapshot(stored ?? DEFAULT_DURATION_MINUTES);
+    return (
+      restoreSession(window.localStorage.getItem(SESSION_STORAGE_KEY)) ??
+      createSession(
+        readStoredMinutes(window.localStorage.getItem(LAST_DURATION_STORAGE_KEY)) ?? undefined
+      )
+    );
   } catch {
-    return createTimerSnapshot(DEFAULT_DURATION_MINUTES);
+    return createSession();
   }
 }
 
 interface UseTimerOptions {
   soundEnabled?: boolean;
   vibrationEnabled?: boolean;
+  tone?: AlarmTone;
 }
 
 export function useTimer(
-  { soundEnabled = true, vibrationEnabled = false }: UseTimerOptions = {}
+  { soundEnabled = true, vibrationEnabled = false, tone = DEFAULT_TONE }: UseTimerOptions = {}
 ): TimerController {
-  const [snapshot, setSnapshot] = useState<TimerSnapshot>(createInitialSnapshot);
+  const [session, setSession] = useState<PomodoroSession>(createInitialSession);
+  const { sound, volume, ignoreSilentMode } = tone;
+  const { state, endAt, remainingMilliseconds } = session.timer;
 
+  // While running, endAt fully describes the countdown, so storage is not rewritten every tick.
+  const storedRemaining = state === 'running' ? null : remainingMilliseconds;
   useEffect(() => {
     try {
-      window.localStorage.setItem(
-        LAST_DURATION_STORAGE_KEY,
-        String(snapshot.selectedMinutes)
-      );
+      window.localStorage.setItem(SESSION_STORAGE_KEY, serializeSession(session));
+      window.localStorage.setItem(LAST_DURATION_STORAGE_KEY, String(session.durations.focus));
     } catch {
       // Timer operation remains available when storage is blocked or full.
     }
-  }, [snapshot.selectedMinutes]);
+  }, [state, endAt, storedRemaining, session.phase, session.completedRounds, session.durations]);
 
   useEffect(() => {
-    if (snapshot.state !== 'running') {
+    if (state !== 'running' || endAt === null) {
       return;
     }
 
-    const requestFrame =
-      window.requestAnimationFrame?.bind(window) ??
-      ((callback: FrameRequestCallback) =>
-        window.setTimeout(() => callback(window.performance.now()), 16));
-    const cancelFrame =
-      window.cancelAnimationFrame?.bind(window) ?? ((frame: number) => window.clearTimeout(frame));
-    let frame = 0;
-
+    // One update per displayed second, aligned to the moment the readout changes.
+    const scheduleNext = () => {
+      const remaining = endAt - Date.now();
+      scheduleTick(update, remaining > 0 ? remaining % 1_000 || 1_000 : 0);
+    };
     const update = () => {
-      setSnapshot((current) => tickTimer(current));
-      frame = requestFrame(update);
+      setSession((current) => tickSession(current));
+      if (endAt > Date.now()) {
+        scheduleNext();
+      }
     };
 
-    frame = requestFrame(update);
-    return () => cancelFrame(frame);
-  }, [snapshot.state, snapshot.endAt]);
+    scheduleNext();
+    return cancelTick;
+  }, [state, endAt]);
 
   useEffect(() => {
     const reconcile = () => {
-      setSnapshot((current) => tickTimer(current));
+      setSession((current) => tickSession(current));
     };
     document.addEventListener('visibilitychange', reconcile);
     window.addEventListener('pageshow', reconcile);
@@ -96,47 +103,54 @@ export function useTimer(
   }, []);
 
   useEffect(() => {
-    if (snapshot.state === 'finished') {
-      startAlarm({ soundEnabled, vibrationEnabled });
+    if (state === 'finished') {
+      startAlarm({
+        soundEnabled,
+        vibrationEnabled,
+        tone: { sound, volume, ignoreSilentMode }
+      });
     } else {
       stopAlarm();
     }
-  }, [snapshot.state, soundEnabled, vibrationEnabled]);
+  }, [state, soundEnabled, vibrationEnabled, sound, volume, ignoreSilentMode]);
 
   useEffect(() => () => stopAlarm(), []);
 
-  const begin = useCallback(() => {
+  const start = useCallback(() => {
     if (soundEnabled) {
       prepareCompletionAudio();
     }
-    setSnapshot((current) => startTimer(current));
+    setSession((current) => startSession(current));
   }, [soundEnabled]);
 
   const pause = useCallback(() => {
-    setSnapshot((current) => pauseTimer(current));
+    setSession((current) => pauseSession(current));
   }, []);
 
   const reset = useCallback(() => {
-    stopAlarm();
-    setSnapshot((current) => resetTimer(current));
+    setSession((current) => resetSession(current));
   }, []);
 
   const acknowledge = useCallback(() => {
     stopAlarm();
-    setSnapshot((current) => acknowledgeFinished(current));
+    setSession((current) => advanceSession(current));
   }, []);
+
+  const startNext = useCallback(() => {
+    stopAlarm();
+    if (soundEnabled) {
+      prepareCompletionAudio();
+    }
+    setSession((current) => startSession(advanceSession(current)));
+  }, [soundEnabled]);
 
   const setMinutes = useCallback((minutes: number) => {
-    setSnapshot((current) => editTimerDuration(current, minutes));
+    setSession((current) => editSessionMinutes(current, minutes));
   }, []);
 
-  return {
-    snapshot,
-    start: begin,
-    pause,
-    resume: begin,
-    reset,
-    acknowledge,
-    setMinutes
-  };
+  const setPhase = useCallback((phase: TimerPhase) => {
+    setSession((current) => selectPhase(current, phase));
+  }, []);
+
+  return { session, start, pause, reset, acknowledge, startNext, setMinutes, setPhase };
 }

@@ -1,5 +1,4 @@
 import {
-  acknowledgeFinished,
   createTimerSnapshot,
   editTimerDuration,
   pauseTimer,
@@ -91,10 +90,5 @@ describe('timestamp timer state machine', () => {
     );
 
     expect(resetTimer(paused)).toEqual(createTimerSnapshot(15));
-  });
-
-  it('acknowledges finished state and returns to the last duration', () => {
-    const finished = tickTimer(startTimer(createTimerSnapshot(1), 0), 60_000);
-    expect(acknowledgeFinished(finished)).toEqual(createTimerSnapshot(1));
   });
 });
