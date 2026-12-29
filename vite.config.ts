@@ -68,6 +68,7 @@ export default defineConfig(({ command, mode }) => {
           globIgnores: ['icons/icon-*.png', 'icons/*-source.png'],
           cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
+          importScripts: ['sw-notifications.js'],
           skipWaiting: true,
           clientsClaim: true
         }

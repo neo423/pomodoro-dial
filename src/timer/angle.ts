@@ -31,6 +31,12 @@ export function angleToMinute(angle: number): number {
   return snappedStep === 0 || snappedStep === 60 ? 60 : snappedStep;
 }
 
+/** Shortest signed distance in minutes between two dial positions, up to half a turn. */
+export function minuteDelta(from: number, to: number): number {
+  const delta = (((to - from) % 60) + 60) % 60;
+  return delta > 30 ? delta - 60 : delta;
+}
+
 export function minuteToAngle(minutes: number): number {
   return Math.min(60, Math.max(1, Math.round(minutes))) * 6;
 }

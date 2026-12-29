@@ -5,12 +5,16 @@ describe('Pomodoro preferences', () => {
     expect(parsePreferences(null)).toEqual({
       themeMode: 'light',
       soundEnabled: true,
-      vibrationEnabled: true
+      vibrationEnabled: true,
+      notificationsEnabled: false,
+      keepAwakeEnabled: true
     });
     expect(parsePreferences('{"themeMode":"sepia"}')).toEqual({
       themeMode: 'light',
       soundEnabled: true,
-      vibrationEnabled: true
+      vibrationEnabled: true,
+      notificationsEnabled: false,
+      keepAwakeEnabled: true
     });
   });
 
@@ -20,13 +24,29 @@ describe('Pomodoro preferences', () => {
         JSON.stringify({
           themeMode: 'dark',
           soundEnabled: false,
-          vibrationEnabled: false
+          vibrationEnabled: false,
+          notificationsEnabled: true,
+          keepAwakeEnabled: false
         })
       )
     ).toEqual({
       themeMode: 'dark',
       soundEnabled: false,
-      vibrationEnabled: false
+      vibrationEnabled: false,
+          notificationsEnabled: true,
+          keepAwakeEnabled: false
+    });
+  });
+
+  it('keeps v1 preferences that predate the notification and wake lock switches', () => {
+    expect(
+      parsePreferences('{"themeMode":"dark","soundEnabled":false,"vibrationEnabled":true}')
+    ).toEqual({
+      themeMode: 'dark',
+      soundEnabled: false,
+      vibrationEnabled: true,
+      notificationsEnabled: false,
+      keepAwakeEnabled: true
     });
   });
 

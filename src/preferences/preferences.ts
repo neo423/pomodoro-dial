@@ -5,14 +5,20 @@ export interface PomodoroPreferences {
   themeMode: ThemeMode;
   soundEnabled: boolean;
   vibrationEnabled: boolean;
+  notificationsEnabled: boolean;
+  keepAwakeEnabled: boolean;
 }
+
+export type PreferenceSwitch = Exclude<keyof PomodoroPreferences, 'themeMode'>;
 
 export const PREFERENCES_STORAGE_KEY = 'pomodoroDial.preferences.v1';
 
 export const DEFAULT_PREFERENCES: PomodoroPreferences = {
   themeMode: 'light',
   soundEnabled: true,
-  vibrationEnabled: true
+  vibrationEnabled: true,
+  notificationsEnabled: false,
+  keepAwakeEnabled: true
 };
 
 function isThemeMode(value: unknown): value is ThemeMode {
@@ -37,7 +43,16 @@ export function parsePreferences(value: string | null): PomodoroPreferences {
     return {
       themeMode: parsed.themeMode,
       soundEnabled: parsed.soundEnabled,
-      vibrationEnabled: parsed.vibrationEnabled
+      vibrationEnabled: parsed.vibrationEnabled,
+      // Added after v1 shipped, so older stored preferences fall back to the defaults.
+      notificationsEnabled:
+        typeof parsed.notificationsEnabled === 'boolean'
+          ? parsed.notificationsEnabled
+          : DEFAULT_PREFERENCES.notificationsEnabled,
+      keepAwakeEnabled:
+        typeof parsed.keepAwakeEnabled === 'boolean'
+          ? parsed.keepAwakeEnabled
+          : DEFAULT_PREFERENCES.keepAwakeEnabled
     };
   } catch {
     return DEFAULT_PREFERENCES;

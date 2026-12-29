@@ -5,12 +5,11 @@ import {
   PREFERENCES_STORAGE_KEY,
   resolveTheme
 } from './preferences';
-import type { PomodoroPreferences, ThemeMode } from './preferences';
+import type { PomodoroPreferences, PreferenceSwitch, ThemeMode } from './preferences';
 
 export interface PreferencesController extends PomodoroPreferences {
   setThemeMode: (mode: ThemeMode) => void;
-  toggleSound: () => void;
-  toggleVibration: () => void;
+  setSwitch: (name: PreferenceSwitch, enabled: boolean) => void;
 }
 
 function createInitialPreferences(): PomodoroPreferences {
@@ -65,21 +64,13 @@ export function usePreferences(): PreferencesController {
     setPreferences((current) => ({ ...current, themeMode }));
   }, []);
 
-  const toggleSound = useCallback(() => {
-    setPreferences((current) => ({ ...current, soundEnabled: !current.soundEnabled }));
-  }, []);
-
-  const toggleVibration = useCallback(() => {
-    setPreferences((current) => ({
-      ...current,
-      vibrationEnabled: !current.vibrationEnabled
-    }));
+  const setSwitch = useCallback((name: PreferenceSwitch, enabled: boolean) => {
+    setPreferences((current) => ({ ...current, [name]: enabled }));
   }, []);
 
   return {
     ...preferences,
     setThemeMode,
-    toggleSound,
-    toggleVibration
+    setSwitch
   };
 }

@@ -2,45 +2,96 @@
   color-scheme: light;
   font-family:
     Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
-    "Noto Sans TC", sans-serif;
+    "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
+  /* Page */
   --background: #f3f1ec;
   --background-light: #f8f6f1;
-  --dial-body: #eeeae2;
-  --dial-highlight: #faf8f3;
-  --dial-edge: #d8d2c7;
+  --page-glow: rgba(255, 255, 255, 0.72);
+  --page-gradient-end: #eeebe5;
+  --text-primary: #292925;
+  --text-secondary: #66635d;
+
+  /* Dial body */
   --dial-gradient-start: #fbf9f4;
   --dial-gradient-middle: #eeeae2;
   --dial-gradient-end: #e6e1d7;
-  --dial-shadow: rgba(30, 28, 24, 0.16);
+  --dial-rim: rgba(111, 104, 92, 0.28);
+  --dial-rim-surface:
+    radial-gradient(circle at 36% 24%, rgba(255, 255, 255, 0.94), transparent 36%),
+    linear-gradient(145deg, #f4f1ea, #e2ddd2);
+  --dial-rim-shadow:
+    0 1.55rem 2.5rem rgba(45, 40, 33, 0.13), 0 0.48rem 0.9rem rgba(45, 40, 33, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 3px rgba(76, 69, 58, 0.09);
+  --dial-bevel-light: rgba(255, 255, 255, 0.78);
+  --dial-bevel-dark: rgba(101, 94, 82, 0.05);
+  --dial-edge-shadow:
+    inset 0.12rem 0.16rem 0.26rem rgba(255, 255, 255, 0.82),
+    inset -0.18rem -0.22rem 0.34rem rgba(62, 56, 47, 0.1);
+  --dial-face-stroke: rgba(102, 95, 83, 0.14);
   --tick-primary: #292925;
   --tick-secondary: #77746d;
-  --timer-red: #c9362b;
-  --timer-red-dark: #aa2e26;
-  --sector-red-light: #d9574b;
-  --sector-red-mid: #c63a30;
-  --sector-red-deep: #a72c26;
+
+  /* Center knob */
+  --knob-border: rgba(119, 111, 97, 0.42);
+  --knob-ring: rgba(255, 255, 255, 0.56);
+  --knob-divider: rgba(93, 87, 77, 0.27);
+  --knob-surface:
+    radial-gradient(circle at 35% 27%, rgba(255, 255, 255, 0.98), transparent 38%),
+    radial-gradient(circle at 52% 48%, #f6f3ec 0%, #ebe7de 72%, #d8d2c6 100%);
+  --knob-shadow:
+    0 1.05rem 1.3rem rgba(41, 36, 29, 0.22), 0 0.28rem 0.38rem rgba(41, 36, 29, 0.19),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -0.18rem 0.32rem rgba(78, 70, 58, 0.12);
+  --knob-shadow-pressed:
+    0 0.6rem 0.8rem rgba(41, 36, 29, 0.2), 0 0.18rem 0.26rem rgba(41, 36, 29, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.86), inset 0 -0.12rem 0.24rem rgba(78, 70, 58, 0.12);
+
+  /* Controls */
+  --control-surface: rgba(255, 255, 255, 0.5);
+  --control-border: rgba(105, 98, 87, 0.16);
+  --control-active: #fdfbf7;
+  --control-track: rgba(105, 98, 87, 0.09);
+  --control-shadow: rgba(48, 43, 36, 0.12);
+  --toggle-off: #b9b3a8;
+  --sheet-surface: #f8f6f1;
+  --sheet-shadow: 0 -0.5rem 3rem rgba(49, 44, 37, 0.2);
+  --sheet-backdrop: rgba(41, 37, 31, 0.36);
+  --divider: rgba(96, 89, 78, 0.14);
+  --round-done: #c9362b;
+}
+
+/* Focus: tomato */
+:root,
+[data-phase='focus'] {
+  --accent: #c9362b;
+  --focus-ring: rgba(201, 54, 43, 0.6);
+  --sector-light: #d9574b;
+  --sector-mid: #c63a30;
+  --sector-deep: #a72c26;
   --sector-recess-bed: #741f1b;
   --sector-occlusion: #641916;
   --sector-wall-shadow: #75241f;
   --sector-edge-highlight: #f2a095;
   --sector-contact-shadow: #49120f;
   --sector-contact-highlight: #f5aca1;
-  --text-primary: #292925;
-  --text-secondary: #66635d;
-  --focus-ring: rgba(201, 54, 43, 0.48);
-  --page-glow: rgba(255, 255, 255, 0.72);
-  --page-gradient-end: #eeebe5;
-  --panel-surface: rgba(239, 235, 226, 0.88);
-  --panel-border: rgba(105, 98, 87, 0.14);
-  --panel-shadow: rgba(49, 44, 37, 0.08);
-  --control-surface: rgba(255, 255, 255, 0.42);
-  --control-border: rgba(105, 98, 87, 0.14);
-  --control-active: #f8f5ef;
-  --control-shadow: rgba(48, 43, 36, 0.1);
-  --divider: rgba(96, 89, 78, 0.14);
+}
+
+/* Breaks: tomato leaf */
+[data-phase='shortBreak'],
+[data-phase='longBreak'] {
+  --accent: #4f7550;
+  --focus-ring: rgba(79, 117, 80, 0.62);
+  --sector-light: #7d9f77;
+  --sector-mid: #5f845d;
+  --sector-deep: #456a48;
+  --sector-recess-bed: #2f4a32;
+  --sector-occlusion: #263f2a;
+  --sector-wall-shadow: #30502f;
+  --sector-edge-highlight: #c4dab9;
+  --sector-contact-shadow: #1b3020;
+  --sector-contact-highlight: #c9ddbf;
 }
 
 :root[data-theme='dark'] {
@@ -48,37 +99,81 @@
 
   --background: #1e1d1a;
   --background-light: #292722;
-  --dial-body: #37342f;
-  --dial-highlight: #4b4740;
-  --dial-edge: #575249;
+  --page-glow: rgba(244, 232, 210, 0.07);
+  --page-gradient-end: #181714;
+  --text-primary: #f1ede4;
+  --text-secondary: #bdb6aa;
+
   --dial-gradient-start: #4a463f;
   --dial-gradient-middle: #37342f;
   --dial-gradient-end: #292722;
-  --dial-shadow: rgba(0, 0, 0, 0.4);
+  --dial-rim: rgba(222, 213, 198, 0.16);
+  --dial-rim-surface:
+    radial-gradient(circle at 36% 24%, rgba(255, 247, 231, 0.13), transparent 36%),
+    linear-gradient(145deg, #454139, #292722);
+  --dial-rim-shadow:
+    0 1.55rem 2.5rem rgba(0, 0, 0, 0.32), 0 0.48rem 0.9rem rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 247, 231, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.18);
+  --dial-bevel-light: rgba(255, 247, 231, 0.12);
+  --dial-bevel-dark: rgba(0, 0, 0, 0.18);
+  --dial-edge-shadow:
+    inset 0.12rem 0.16rem 0.26rem rgba(255, 247, 231, 0.13),
+    inset -0.18rem -0.22rem 0.34rem rgba(0, 0, 0, 0.24);
+  --dial-face-stroke: rgba(236, 227, 211, 0.12);
   --tick-primary: #f0ebe1;
   --tick-secondary: #9c978e;
-  --timer-red: #ca493d;
-  --timer-red-dark: #a9362e;
-  --sector-red-light: #d1554a;
-  --sector-red-mid: #bc3b33;
-  --sector-red-deep: #902b26;
+
+  --knob-border: rgba(222, 213, 198, 0.24);
+  --knob-ring: rgba(255, 247, 231, 0.1);
+  --knob-divider: rgba(235, 227, 213, 0.16);
+  --knob-surface:
+    radial-gradient(circle at 35% 27%, rgba(255, 247, 231, 0.16), transparent 38%),
+    radial-gradient(circle at 52% 48%, #48443d 0%, #37342f 72%, #292722 100%);
+  --knob-shadow:
+    0 1.05rem 1.3rem rgba(0, 0, 0, 0.38), 0 0.28rem 0.38rem rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 247, 231, 0.16), inset 0 -0.18rem 0.32rem rgba(0, 0, 0, 0.2);
+  --knob-shadow-pressed:
+    0 0.6rem 0.8rem rgba(0, 0, 0, 0.36), 0 0.18rem 0.26rem rgba(0, 0, 0, 0.3),
+    inset 0 1px 1px rgba(255, 247, 231, 0.12), inset 0 -0.12rem 0.24rem rgba(0, 0, 0, 0.22);
+
+  --control-surface: rgba(255, 255, 255, 0.055);
+  --control-border: rgba(245, 238, 225, 0.12);
+  --control-active: #4b463f;
+  --control-track: rgba(0, 0, 0, 0.22);
+  --control-shadow: rgba(0, 0, 0, 0.28);
+  --toggle-off: #6b655b;
+  --sheet-surface: #2b2924;
+  --sheet-shadow: 0 -0.5rem 3rem rgba(0, 0, 0, 0.5);
+  --sheet-backdrop: rgba(0, 0, 0, 0.55);
+  --divider: rgba(245, 238, 225, 0.1);
+  --round-done: #ca493d;
+}
+
+:root[data-theme='dark'],
+:root[data-theme='dark'] [data-phase='focus'] {
+  --accent: #ca493d;
+  --focus-ring: rgba(226, 108, 95, 0.75);
+  --sector-light: #d1554a;
+  --sector-mid: #bc3b33;
+  --sector-deep: #902b26;
   --sector-recess-bed: #481512;
   --sector-occlusion: #2b0b09;
   --sector-wall-shadow: #210706;
   --sector-edge-highlight: #dd8279;
   --sector-contact-shadow: #170403;
   --sector-contact-highlight: #d98a81;
-  --text-primary: #f1ede4;
-  --text-secondary: #bdb6aa;
-  --focus-ring: rgba(218, 87, 74, 0.58);
-  --page-glow: rgba(244, 232, 210, 0.07);
-  --page-gradient-end: #181714;
-  --panel-surface: rgba(48, 45, 40, 0.88);
-  --panel-border: rgba(244, 237, 225, 0.09);
-  --panel-shadow: rgba(0, 0, 0, 0.26);
-  --control-surface: rgba(255, 255, 255, 0.045);
-  --control-border: rgba(245, 238, 225, 0.1);
-  --control-active: #45413b;
-  --control-shadow: rgba(0, 0, 0, 0.28);
-  --divider: rgba(245, 238, 225, 0.09);
+}
+
+:root[data-theme='dark'] :is([data-phase='shortBreak'], [data-phase='longBreak']) {
+  --accent: #557a52;
+  --focus-ring: rgba(140, 182, 132, 0.75);
+  --sector-light: #76986f;
+  --sector-mid: #567a54;
+  --sector-deep: #3b5b3e;
+  --sector-recess-bed: #1f3322;
+  --sector-occlusion: #12200f;
+  --sector-wall-shadow: #0e1a0e;
+  --sector-edge-highlight: #a3c197;
+  --sector-contact-shadow: #091309;
+  --sector-contact-highlight: #a9c59d;
 }

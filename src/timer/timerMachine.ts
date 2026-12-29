@@ -74,7 +74,3 @@ export function editTimerDuration(snapshot: TimerSnapshot, minutes: number): Tim
 export function resetTimer(snapshot: TimerSnapshot): TimerSnapshot {
   return createTimerSnapshot(snapshot.selectedMinutes);
 }
-
-export function acknowledgeFinished(snapshot: TimerSnapshot): TimerSnapshot {
-  return snapshot.state === 'finished' ? createTimerSnapshot(snapshot.selectedMinutes) : snapshot;
-}

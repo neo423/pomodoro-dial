@@ -1,7 +1,8 @@
 import { memo } from 'react';
 
 const CENTER = 160;
-const NUMBER_RADIUS = 126;
+// Clears both the major ticks (inner radius 135) and the sector edge (radius 107).
+const NUMBER_RADIUS = 121;
 
 const ticks = Array.from({ length: 60 }, (_, index) => {
   const minute = index + 1;
@@ -10,7 +11,7 @@ const ticks = Array.from({ length: 60 }, (_, index) => {
     minute,
     major,
     angle: minute * 6,
-    innerY: major ? 27 : 22
+    innerY: major ? 25 : 20
   };
 });
 
