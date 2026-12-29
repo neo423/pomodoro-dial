@@ -7,6 +7,7 @@
     <script data-theme-bootstrap>
       (() => {
         let mode = 'light';
+        let colorway = 'tomato';
         try {
           const stored = JSON.parse(localStorage.getItem('pomodoroDial.preferences.v1'));
           if (
@@ -16,6 +17,7 @@
             typeof stored.vibrationEnabled === 'boolean'
           ) {
             mode = stored.themeMode;
+            if (/^[a-z]+$/.test(stored.colorway)) colorway = stored.colorway;
           }
         } catch {
           // A blocked or malformed preference safely falls back to light.
@@ -24,9 +26,10 @@
         const theme = mode === 'dark' || (mode === 'auto' && prefersDark) ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.colorway = colorway;
         document
           .querySelector('meta[name="theme-color"]')
-          ?.setAttribute('content', theme === 'dark' ? '#1e1d1a' : '#f3f1ec');
+          ?.setAttribute('content', theme === 'dark' ? '#000000' : '#f3f1ec');
       })();
     </script>
     <meta name="description" content="以機械圓盤設定與專注的番茄倒數計時器" />

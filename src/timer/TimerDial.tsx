@@ -162,7 +162,21 @@ export function TimerDial({
         <circle className="dial-face-base" cx="160" cy="160" r="151" />
         <circle className="dial-face-inset" cx="160" cy="160" r="147" />
         <DialProgressSector angle={sectorAngle} radius={SECTOR_RADIUS} />
-        <DialTicks />
+        <DialTicks activeMinutes={Math.floor(sectorAngle / 6)} />
+        {snapshot.state === 'running' ? (
+          <line
+            className="dial-second-hand"
+            x1="160"
+            y1="96"
+            x2="160"
+            y2="16"
+            // Unwrapped, so the hand never sweeps backwards when it passes twelve o'clock.
+            style={{
+              transform: `rotate(${-6 * Math.ceil(snapshot.remainingMilliseconds / 1_000)}deg)`
+            }}
+            aria-hidden="true"
+          />
+        ) : null}
         {snapshot.state === 'finished' ? null : (
           <rect
             className="dial-pointer"
@@ -176,6 +190,7 @@ export function TimerDial({
           />
         )}
       </svg>
+      <div className="timer-dial__glass" aria-hidden="true" />
       <CenterKnob
         state={snapshot.state}
         selectedMinutes={snapshot.selectedMinutes}

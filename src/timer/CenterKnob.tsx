@@ -22,6 +22,24 @@ const ariaLabels: Record<TimerState, string> = {
   finished: '關閉完成提醒'
 };
 
+const actionIcons: Record<TimerState, string> = {
+  idle: 'M4 2.6v8.8L11 7z',
+  running: 'M3.6 2.8h2.3v8.4H3.6zM8.1 2.8h2.3v8.4H8.1z',
+  paused: 'M4 2.6v8.8L11 7z',
+  finished: 'M3 3h8v8H3z'
+};
+
+function KnobAction({ state }: { state: TimerState }) {
+  return (
+    <span className="center-knob__action">
+      <svg viewBox="0 0 14 14" aria-hidden="true">
+        <path d={actionIcons[state]} />
+      </svg>
+      <span>{actionLabels[state]}</span>
+    </span>
+  );
+}
+
 export function CenterKnob({
   state,
   selectedMinutes,
@@ -44,7 +62,7 @@ export function CenterKnob({
             <span className="center-knob__finish-mark" aria-hidden="true" />
             <span className="center-knob__finished">完成</span>
             <span className="center-knob__divider" aria-hidden="true" />
-            <span className="center-knob__action">{actionLabels.finished}</span>
+            <KnobAction state={state} />
           </>
         ) : (
           <>
@@ -53,7 +71,7 @@ export function CenterKnob({
             </span>
             {isIdle ? <span className="center-knob__unit">分鐘</span> : null}
             <span className="center-knob__divider" aria-hidden="true" />
-            <span className="center-knob__action">{actionLabels[state]}</span>
+            <KnobAction state={state} />
           </>
         )}
       </span>

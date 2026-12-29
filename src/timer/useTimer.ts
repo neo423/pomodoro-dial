@@ -15,6 +15,8 @@ import {
   tickSession
 } from './session';
 import type { PomodoroSession } from './session';
+import { DEFAULT_TONE } from './sounds';
+import type { AlarmTone } from './sounds';
 import { cancelTick, scheduleTick } from './ticker';
 import { LAST_DURATION_STORAGE_KEY, readStoredMinutes } from './time';
 import type { TimerPhase } from './timer.types';
@@ -46,12 +48,14 @@ function createInitialSession(): PomodoroSession {
 interface UseTimerOptions {
   soundEnabled?: boolean;
   vibrationEnabled?: boolean;
+  tone?: AlarmTone;
 }
 
 export function useTimer(
-  { soundEnabled = true, vibrationEnabled = false }: UseTimerOptions = {}
+  { soundEnabled = true, vibrationEnabled = false, tone = DEFAULT_TONE }: UseTimerOptions = {}
 ): TimerController {
   const [session, setSession] = useState<PomodoroSession>(createInitialSession);
+  const { sound, volume, ignoreSilentMode } = tone;
   const { state, endAt, remainingMilliseconds } = session.timer;
 
   // While running, endAt fully describes the countdown, so storage is not rewritten every tick.
@@ -100,11 +104,15 @@ export function useTimer(
 
   useEffect(() => {
     if (state === 'finished') {
-      startAlarm({ soundEnabled, vibrationEnabled });
+      startAlarm({
+        soundEnabled,
+        vibrationEnabled,
+        tone: { sound, volume, ignoreSilentMode }
+      });
     } else {
       stopAlarm();
     }
-  }, [state, soundEnabled, vibrationEnabled]);
+  }, [state, soundEnabled, vibrationEnabled, sound, volume, ignoreSilentMode]);
 
   useEffect(() => () => stopAlarm(), []);
 

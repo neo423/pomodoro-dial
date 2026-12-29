@@ -1,21 +1,14 @@
-import { parsePreferences, resolveTheme } from './preferences';
+import { DEFAULT_PREFERENCES, parsePreferences, resolveTheme } from './preferences';
 
 describe('Pomodoro preferences', () => {
   it('falls back to the light theme with sound and vibration enabled', () => {
-    expect(parsePreferences(null)).toEqual({
+    expect(parsePreferences(null)).toEqual(DEFAULT_PREFERENCES);
+    expect(DEFAULT_PREFERENCES).toMatchObject({
       themeMode: 'light',
       soundEnabled: true,
-      vibrationEnabled: true,
-      notificationsEnabled: false,
-      keepAwakeEnabled: true
+      vibrationEnabled: true
     });
-    expect(parsePreferences('{"themeMode":"sepia"}')).toEqual({
-      themeMode: 'light',
-      soundEnabled: true,
-      vibrationEnabled: true,
-      notificationsEnabled: false,
-      keepAwakeEnabled: true
-    });
+    expect(parsePreferences('{"themeMode":"sepia"}')).toEqual(DEFAULT_PREFERENCES);
   });
 
   it('restores a valid stored preference set', () => {
@@ -30,6 +23,7 @@ describe('Pomodoro preferences', () => {
         })
       )
     ).toEqual({
+      ...DEFAULT_PREFERENCES,
       themeMode: 'dark',
       soundEnabled: false,
       vibrationEnabled: false,
@@ -42,12 +36,26 @@ describe('Pomodoro preferences', () => {
     expect(
       parsePreferences('{"themeMode":"dark","soundEnabled":false,"vibrationEnabled":true}')
     ).toEqual({
+      ...DEFAULT_PREFERENCES,
       themeMode: 'dark',
       soundEnabled: false,
       vibrationEnabled: true,
       notificationsEnabled: false,
       keepAwakeEnabled: true
     });
+  });
+
+  it('drops only the invalid value when a newer preference is malformed', () => {
+    expect(
+      parsePreferences(
+        JSON.stringify({
+          ...DEFAULT_PREFERENCES,
+          colorway: 'neon',
+          alarmSound: 'bell',
+          alarmVolume: 400
+        })
+      )
+    ).toEqual({ ...DEFAULT_PREFERENCES, alarmSound: 'bell' });
   });
 
   it.each([

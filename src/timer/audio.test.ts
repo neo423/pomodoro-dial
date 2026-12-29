@@ -91,6 +91,10 @@ describe('completion audio progressive enhancement', () => {
         };
       }
 
+      createDynamicsCompressor() {
+        return { connect: vi.fn(), disconnect: vi.fn() };
+      }
+
       createOscillator() {
         return {
           type: 'sine',
@@ -141,6 +145,10 @@ describe('completion audio progressive enhancement', () => {
         return gain;
       }
 
+      createDynamicsCompressor() {
+        return { connect: vi.fn(), disconnect: vi.fn() };
+      }
+
       createOscillator() {
         const oscillator = {
           type: 'sine',
@@ -164,8 +172,9 @@ describe('completion audio progressive enhancement', () => {
     stopChime();
     stopChime();
 
-    expect(oscillators).toHaveLength(2);
-    expect(gains).toHaveLength(3);
+    expect(oscillators.length).toBeGreaterThan(0);
+    // One envelope per oscillator, plus the master volume.
+    expect(gains).toHaveLength(oscillators.length + 1);
     for (const oscillator of oscillators) {
       expect(oscillator.stop).toHaveBeenCalledTimes(2);
       expect(oscillator.disconnect).toHaveBeenCalledTimes(1);
@@ -173,5 +182,25 @@ describe('completion audio progressive enhancement', () => {
     for (const gain of gains) {
       expect(gain.disconnect).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it('overrides the silent switch only while the alarm needs it', async () => {
+    const audioSession = { type: 'auto' };
+    vi.stubGlobal('navigator', { ...window.navigator, audioSession });
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'running';
+      }
+    );
+    const { playCompletionChime, prepareCompletionAudio, releaseAudioSession } =
+      await importFreshAudioModule();
+
+    prepareCompletionAudio();
+    expect(audioSession.type).toBe('auto');
+    playCompletionChime({ sound: 'bell', volume: 80, ignoreSilentMode: true });
+    expect(audioSession.type).toBe('playback');
+    releaseAudioSession();
+    expect(audioSession.type).toBe('auto');
   });
 });

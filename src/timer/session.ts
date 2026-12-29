@@ -6,6 +6,8 @@ import {
   startTimer,
   tickTimer
 } from './timerMachine';
+import { localDay, parseHistory, recordFocus } from './history';
+import type { FocusHistory } from './history';
 import { DEFAULT_DURATION_MINUTES, MAX_DURATION_MINUTES } from './time';
 import type { TimerPhase, TimerSnapshot, TimerState } from './timer.types';
 
@@ -22,6 +24,7 @@ export interface PomodoroSession {
   /** Focus rounds finished in the current set, 0 to FOCUS_ROUNDS_PER_SET. */
   completedRounds: number;
   durations: PhaseDurations;
+  history: FocusHistory;
   timer: TimerSnapshot;
 }
 
@@ -37,6 +40,7 @@ export function createSession(focusMinutes = DEFAULT_DURATION_MINUTES): Pomodoro
     phase: 'focus',
     completedRounds: 0,
     durations: { ...DEFAULT_DURATIONS, focus: timer.selectedMinutes },
+    history: {},
     timer
   };
 }
@@ -61,7 +65,16 @@ function withTimer(session: PomodoroSession, timer: TimerSnapshot): PomodoroSess
 
   const roundsInSet =
     session.completedRounds >= FOCUS_ROUNDS_PER_SET ? 0 : session.completedRounds;
-  return { ...session, timer, completedRounds: roundsInSet + 1 };
+  return {
+    ...session,
+    timer,
+    completedRounds: roundsInSet + 1,
+    history: recordFocus(
+      session.history,
+      session.timer.endAt ?? Date.now(),
+      session.timer.selectedMinutes
+    )
+  };
 }
 
 export function startSession(session: PomodoroSession, now = Date.now()): PomodoroSession {
@@ -111,11 +124,6 @@ export function advanceSession(session: PomodoroSession): PomodoroSession {
     completedRounds: session.phase === 'longBreak' ? 0 : session.completedRounds,
     timer: createTimerSnapshot(session.durations[phase])
   };
-}
-
-function localDay(now: number): string {
-  const date = new Date(now);
-  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 }
 
 export function serializeSession(session: PomodoroSession, now = Date.now()): string {
@@ -194,6 +202,7 @@ export function restoreSession(value: string | null, now = Date.now()): Pomodoro
       shortBreak: durations.shortBreak as number,
       longBreak: durations.longBreak as number
     },
+    history: parseHistory(parsed.history),
     timer
   };
 

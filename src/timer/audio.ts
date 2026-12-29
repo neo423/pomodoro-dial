@@ -1,7 +1,15 @@
+import { DEFAULT_TONE, scheduleSound } from './sounds';
+import type { AlarmTone } from './sounds';
+
 type WebkitAudioWindow = Window &
   typeof globalThis & {
     webkitAudioContext?: typeof AudioContext;
   };
+
+/** Audio Session API, available in Safari only. */
+type AudioSessionNavigator = Navigator & {
+  audioSession?: { type: 'auto' | 'playback' };
+};
 
 let audioContext: AudioContext | null = null;
 let audioConstructionBlocked = false;
@@ -27,13 +35,34 @@ function getAudioContext(): AudioContext | null {
 }
 
 function resumeContext(context: AudioContext): void {
-  if (context?.state === 'suspended') {
+  // Safari also reports "interrupted" after a call or a trip to the background.
+  if (context.state !== 'running') {
     try {
       void context.resume().catch(() => undefined);
     } catch {
       // Audio is progressive enhancement and must never block timer actions.
     }
   }
+}
+
+export function isSilentModeOverrideSupported(): boolean {
+  return typeof navigator !== 'undefined' && 'audioSession' in navigator;
+}
+
+/** "playback" ignores the ring/silent switch but pauses other apps, so hold it only briefly. */
+function setAudioSession(type: 'auto' | 'playback'): void {
+  try {
+    const session = (navigator as AudioSessionNavigator).audioSession;
+    if (session && session.type !== type) {
+      session.type = type;
+    }
+  } catch {
+    // The alarm still follows the device's normal audio behavior.
+  }
+}
+
+export function releaseAudioSession(): void {
+  setAudioSession('auto');
 }
 
 export function prepareCompletionAudio(): void {
@@ -44,16 +73,16 @@ export function prepareCompletionAudio(): void {
   }
 }
 
-export function playCompletionChime(): () => void {
+export function playCompletionChime(tone: AlarmTone = DEFAULT_TONE): () => void {
   const context = getAudioContext();
   if (!context) {
     return noop;
   }
 
+  setAudioSession(tone.ignoreSilentMode ? 'playback' : 'auto');
   resumeContext(context);
 
-  const oscillators: OscillatorNode[] = [];
-  const gains: GainNode[] = [];
+  const nodes: AudioNode[] = [];
   let stopped = false;
   const stopChime = () => {
     if (stopped) {
@@ -61,21 +90,14 @@ export function playCompletionChime(): () => void {
     }
     stopped = true;
 
-    for (const oscillator of oscillators) {
+    for (const node of nodes) {
       try {
-        oscillator.stop();
+        (node as Partial<OscillatorNode>).stop?.();
       } catch {
         // An oscillator that already ended needs no additional cleanup.
       }
       try {
-        oscillator.disconnect();
-      } catch {
-        // A disconnected node is already clean.
-      }
-    }
-    for (const gain of gains) {
-      try {
-        gain.disconnect();
+        node.disconnect();
       } catch {
         // A disconnected node is already clean.
       }
@@ -83,37 +105,32 @@ export function playCompletionChime(): () => void {
   };
 
   try {
-    const startAt = context.currentTime + 0.02;
-    const master = context.createGain();
-    gains.push(master);
-    master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.16, startAt + 0.045);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.45);
-    master.connect(context.destination);
-
-    const tones = [
-      { frequency: 523.25, offset: 0, duration: 1.05, gain: 0.7 },
-      { frequency: 659.25, offset: 0.18, duration: 1.18, gain: 0.38 }
-    ];
-
-    for (const tone of tones) {
-      const oscillator = context.createOscillator();
-      const toneGain = context.createGain();
-      oscillators.push(oscillator);
-      gains.push(toneGain);
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(tone.frequency, startAt + tone.offset);
-      toneGain.gain.setValueAtTime(tone.gain, startAt + tone.offset);
-      toneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + tone.offset + tone.duration);
-      oscillator.connect(toneGain);
-      toneGain.connect(master);
-      oscillator.start(startAt + tone.offset);
-      oscillator.stop(startAt + tone.offset + tone.duration);
-    }
+    scheduleSound(context, tone, (node) => nodes.push(node));
     return stopChime;
   } catch {
     stopChime();
     // A blocked or missing audio device degrades to a silent completion state.
     return noop;
   }
+}
+
+let stopPreview: () => void = noop;
+let previewTimer: number | undefined;
+
+/** Plays a sound once so it can be judged from the settings. Call from a user gesture. */
+export function previewSound(tone: AlarmTone): void {
+  stopSoundPreview();
+  prepareCompletionAudio();
+  stopPreview = playCompletionChime(tone);
+  previewTimer = window.setTimeout(stopSoundPreview, 2_200);
+}
+
+export function stopSoundPreview(): void {
+  if (previewTimer === undefined) {
+    return;
+  }
+  window.clearTimeout(previewTimer);
+  previewTimer = undefined;
+  stopPreview();
+  releaseAudioSession();
 }

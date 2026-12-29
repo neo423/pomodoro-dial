@@ -92,6 +92,14 @@ describe('restoring a stored session', () => {
     });
   });
 
+  it('credits focus time to the day the countdown ended, across midnight', () => {
+    const lateNight = new Date(2026, 0, 15, 23, 50).getTime();
+    const late = serializeSession(startSession(createSession(25), lateNight), lateNight);
+    expect(restoreSession(late, lateNight + 8 * 60 * MINUTE)?.history).toEqual({
+      '2026-01-16': { minutes: 25, rounds: 1 }
+    });
+  });
+
   it('keeps the exact paused time', () => {
     const paused = pauseSession(running, NOON + 28_000);
     expect(restoreSession(serializeSession(paused, NOON), NOON + MINUTE)).toEqual(paused);

@@ -25,7 +25,12 @@ const numbers = Array.from({ length: 12 }, (_, index) => {
   };
 });
 
-export const DialTicks = memo(function DialTicks() {
+interface DialTicksProps {
+  /** Whole minutes on the dial; the marks up to here light up. */
+  activeMinutes: number;
+}
+
+export const DialTicks = memo(function DialTicks({ activeMinutes }: DialTicksProps) {
   return (
     <g className="dial-scale" aria-hidden="true">
       <g className="dial-ticks">
@@ -35,6 +40,7 @@ export const DialTicks = memo(function DialTicks() {
             className={`dial-tick ${major ? 'dial-tick--major' : 'dial-tick--minor'} ${
               minute === 60 ? 'dial-tick--origin' : ''
             }`}
+            data-lit={minute <= activeMinutes}
             x1={CENTER}
             y1="12"
             x2={CENTER}

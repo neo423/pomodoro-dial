@@ -17,6 +17,10 @@ function setDialBounds(dial: HTMLElement) {
   });
 }
 
+function storedPreferences() {
+  return JSON.parse(window.localStorage.getItem('pomodoroDial.preferences.v1')!);
+}
+
 function openSettings() {
   fireEvent.click(screen.getByRole('button', { name: '開啟設定' }));
 }
@@ -43,7 +47,7 @@ describe('PomodoroTimerPage', () => {
     );
     const startButton = screen.getByRole('button', { name: '開始倒數' });
     expect(within(startButton).getByText('25')).toBeVisible();
-    expect(screen.getByText('分鐘')).toBeVisible();
+    expect(within(startButton).getByText('分鐘')).toBeVisible();
     expect(startButton).toBeVisible();
     expect(screen.getByRole('slider', { name: '設定倒數分鐘' })).toHaveAttribute(
       'aria-valuenow',
@@ -299,12 +303,10 @@ describe('PomodoroTimerPage', () => {
     render(<PomodoroTimerPage />);
 
     openSettings();
-    await user.click(screen.getByRole('button', { name: '深色' }));
+    await user.click(screen.getByRole('button', { name: '純黑' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-    expect(themeColor).toHaveAttribute('content', '#1e1d1a');
-    expect(window.localStorage.getItem('pomodoroDial.preferences.v1')).toBe(
-      '{"themeMode":"dark","soundEnabled":true,"vibrationEnabled":true,"notificationsEnabled":false,"keepAwakeEnabled":true}'
-    );
+    expect(themeColor).toHaveAttribute('content', '#000000');
+    expect(storedPreferences()).toMatchObject({ themeMode: 'dark', soundEnabled: true });
 
     await user.click(screen.getByRole('button', { name: '自動' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
@@ -400,9 +402,7 @@ describe('PomodoroTimerPage', () => {
 
     expect(vibrate).not.toHaveBeenCalled();
     expect(audioContext).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem('pomodoroDial.preferences.v1')).toBe(
-      '{"themeMode":"light","soundEnabled":false,"vibrationEnabled":false,"notificationsEnabled":false,"keepAwakeEnabled":true}'
-    );
+    expect(storedPreferences()).toMatchObject({ soundEnabled: false, vibrationEnabled: false });
   });
 
   it('finishes and rings while animation frames are frozen in a background tab', () => {
@@ -506,5 +506,82 @@ describe('PomodoroTimerPage', () => {
       'false'
     );
     expect(screen.getByText('通知已被封鎖，請到瀏覽器的網站設定開啟')).toBeVisible();
+  });
+
+  it('previews a chosen sound once and rings with it at the chosen volume', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    window.localStorage.setItem('lastDurationMinutes', '1');
+    const preview = vi.spyOn(audio, 'previewSound').mockImplementation(() => undefined);
+    const playAlert = vi.spyOn(audio, 'playCompletionChime').mockReturnValue(() => undefined);
+    render(<PomodoroTimerPage />);
+
+    openSettings();
+    fireEvent.click(screen.getByRole('button', { name: '機械鈴' }));
+    expect(preview).toHaveBeenLastCalledWith(expect.objectContaining({ sound: 'bell' }));
+    const volume = screen.getByRole('slider', { name: '音量' });
+    fireEvent.change(volume, { target: { value: '100' } });
+    fireEvent.pointerUp(volume);
+    expect(preview).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sound: 'bell', volume: 100 })
+    );
+    fireEvent.click(screen.getByRole('button', { name: '關閉設定' }));
+
+    fireEvent.click(screen.getByRole('button', { name: '開始倒數' }));
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(playAlert).toHaveBeenCalledWith({
+      sound: 'bell',
+      volume: 100,
+      ignoreSilentMode: false
+    });
+  });
+
+  it('switches a ringing alarm to the new sound without a separate preview', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    window.localStorage.setItem('lastDurationMinutes', '1');
+    const preview = vi.spyOn(audio, 'previewSound').mockImplementation(() => undefined);
+    const stop = vi.fn();
+    const playAlert = vi.spyOn(audio, 'playCompletionChime').mockReturnValue(stop);
+    render(<PomodoroTimerPage />);
+    fireEvent.click(screen.getByRole('button', { name: '開始倒數' }));
+    act(() => vi.advanceTimersByTime(60_000));
+
+    openSettings();
+    fireEvent.click(screen.getByRole('button', { name: '頌缽' }));
+
+    expect(preview).not.toHaveBeenCalled();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(playAlert).toHaveBeenLastCalledWith(expect.objectContaining({ sound: 'bowl' }));
+  });
+
+  it('applies and stores a colorway', async () => {
+    const user = userEvent.setup();
+    render(<PomodoroTimerPage />);
+    openSettings();
+
+    await user.click(screen.getByRole('button', { name: '深海藍' }));
+
+    expect(document.documentElement).toHaveAttribute('data-colorway', 'ocean');
+    expect(storedPreferences()).toMatchObject({ colorway: 'ocean' });
+  });
+
+  it('adds a finished focus round to the summary, but not a break', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 15, 12));
+    window.localStorage.setItem('lastDurationMinutes', '1');
+    vi.spyOn(audio, 'playCompletionChime').mockReturnValue(() => undefined);
+    render(<PomodoroTimerPage />);
+    const summary = screen.getByRole('region', { name: '專注紀錄' });
+    expect(within(summary).getByText('完成一輪就會記錄')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: '開始倒數' }));
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(within(summary).getByText('今天 1 分鐘')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '開始短休息 5 分鐘' }));
+    act(() => vi.advanceTimersByTime(5 * 60_000));
+    expect(within(summary).getByText('今天 1 分鐘')).toBeInTheDocument();
+    expect(within(summary).getByText('1 輪')).toBeVisible();
   });
 });

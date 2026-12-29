@@ -38,7 +38,7 @@ describe('first-paint theme bootstrap', () => {
     expect(document.documentElement.dataset.themeMode).toBe('dark');
     expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
       'content',
-      '#1e1d1a'
+      '#000000'
     );
   });
 
