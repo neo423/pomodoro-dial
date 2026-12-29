@@ -304,6 +304,11 @@ export function SettingsSheet({ open, alarmRinging, preferences, onClose }: Sett
           <kbd>空白鍵</kbd> 開始或暫停<span aria-hidden="true">・</span>
           <kbd>R</kbd> 暫停時重設
         </p>
+        <p className="settings-sheet__note">
+          <a className="settings-sheet__link" href={`${import.meta.env.BASE_URL}privacy.html`}>
+            隱私權政策
+          </a>
+        </p>
       </div>
     </dialog>
   );

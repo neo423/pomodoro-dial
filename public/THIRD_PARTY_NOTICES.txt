@@ -2,7 +2,7 @@ Pomodoro Dial - Third-Party Notices
 
 Pomodoro Dial includes third-party software distributed under the licenses
 below. These notices apply only to the identified third-party components and
-do not change the All Rights Reserved license for Gary Lab Studio materials.
+do not change the All Rights Reserved license for Kuanyu Studio materials.
 
 -------------------------------------------------------------------------------
 React 19.2.8, React DOM 19.2.8, and Scheduler 0.27.0
