@@ -825,6 +825,19 @@ button,
   }
 }
 
+/* Small phones held sideways: the header shares its row with the dial. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 740px) {
+  .pomodoro-page {
+    column-gap: 1rem;
+  }
+
+  .segmented__button {
+    min-width: 2.75rem;
+    padding: 0 0.1rem;
+    font-size: 0.8125rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
