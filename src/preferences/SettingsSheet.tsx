@@ -282,7 +282,7 @@ export function SettingsSheet({ open, alarmRinging, preferences, onClose }: Sett
             <SettingSwitch
               id="keep-awake"
               label="保持螢幕開啟"
-              description="倒數時不自動鎖定，確保準時響鈴"
+              description="倒數和響鈴時不自動鎖定"
               icon={
                 <>
                   <circle cx="9" cy="9" r="2.8" />

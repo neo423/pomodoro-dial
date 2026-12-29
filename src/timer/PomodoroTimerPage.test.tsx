@@ -584,4 +584,58 @@ describe('PomodoroTimerPage', () => {
     expect(within(summary).getByText('今天 1 分鐘')).toBeInTheDocument();
     expect(within(summary).getByText('1 輪')).toBeVisible();
   });
+
+  describe('keeping the screen on', () => {
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, 'wakeLock');
+    });
+
+    it('keeps the same lock into the alarm and lets go after five minutes', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(0);
+      window.localStorage.setItem('lastDurationMinutes', '1');
+      vi.spyOn(audio, 'playCompletionChime').mockReturnValue(() => undefined);
+      const release = vi.fn(async () => undefined);
+      const request = vi.fn(async () => ({ released: false, release, addEventListener: vi.fn() }));
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+      render(<PomodoroTimerPage />);
+      expect(request).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: '開始倒數' }));
+      await act(async () => undefined);
+      expect(screen.getByText('螢幕保持開啟', { selector: '.awake-status' })).toBeVisible();
+
+      act(() => vi.advanceTimersByTime(60_000));
+      expect(screen.getByText('這一輪專注完成了')).toBeVisible();
+      act(() => vi.advanceTimersByTime(4 * 60_000));
+      expect(release).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(61_000));
+      expect(release).toHaveBeenCalledTimes(1);
+      expect(request).toHaveBeenCalledTimes(1);
+    });
+
+    it('warns when the screen cannot be kept on', async () => {
+      const user = userEvent.setup();
+      render(<PomodoroTimerPage />);
+      await user.click(screen.getByRole('button', { name: '開始倒數' }));
+      expect(screen.getByText('無法保持螢幕開啟，可能會自動鎖定')).toBeVisible();
+    });
+
+    it('says nothing about the screen when the user turned the setting off', async () => {
+      window.localStorage.setItem(
+        'pomodoroDial.preferences.v1',
+        JSON.stringify({
+          themeMode: 'light',
+          soundEnabled: true,
+          vibrationEnabled: true,
+          keepAwakeEnabled: false
+        })
+      );
+      const user = userEvent.setup();
+      render(<PomodoroTimerPage />);
+      await user.click(screen.getByRole('button', { name: '開始倒數' }));
+      expect(screen.queryByText(/保持螢幕開啟/, { selector: '.awake-status' })).toBeNull();
+    });
+  });
 });

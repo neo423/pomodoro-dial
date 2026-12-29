@@ -573,6 +573,33 @@ button,
   place-items: center;
 }
 
+.awake-status {
+  display: inline-flex;
+  margin: 0;
+  align-items: center;
+  align-self: start;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  gap: 0.4rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.awake-status svg {
+  width: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.awake-status[data-status='blocked'] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .preset-group {
   display: grid;
   width: 100%;

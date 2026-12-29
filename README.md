@@ -17,7 +17,7 @@ A tactile, mechanical-inspired Pomodoro timer PWA with a premium dial interface.
 - Recessed physical-style red timer sector
 - Five alarm sounds with volume control and preview, plus optional system notifications
 - Full-screen flash when a countdown ends, for devices on silent
-- Optional screen wake lock while the timer runs
+- Optional screen wake lock while the timer runs and for the first five minutes of the alarm, with an on-screen warning when the browser refuses it
 - Installable PWA with an offline app shell
 - Responsive, mobile-first interface
 
@@ -54,7 +54,7 @@ npm run build:cloudflare
 ## Browser limitations
 
 - iOS Safari and iOS PWAs do not currently expose the Web Vibration API, so the vibration setting is hidden on unsupported devices.
-- iOS background execution limits mean a web PWA cannot guarantee continuous alarm playback while the device is locked or the app is fully backgrounded. Keep the wake lock setting on so the screen stays awake until the alarm.
+- iOS background execution limits mean a web PWA cannot guarantee continuous alarm playback while the device is locked or the app is fully backgrounded. Keep the wake lock setting on so the screen stays awake until the alarm. Home Screen apps need iOS 18.4 or later for this.
 - iPhones on silent mute web audio. In Safari versions with the Audio Session API, the "ring in silent mode" setting asks the system to play the alarm anyway.
 
 ## License

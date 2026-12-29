@@ -17,6 +17,9 @@ import { useTimer } from './useTimer';
 
 const APP_NAME = 'Pomodoro Dial';
 
+/** An unattended alarm must not keep the screen on until the battery is empty. */
+const RINGING_AWAKE_LIMIT_MILLISECONDS = 5 * 60_000;
+
 function pageTitle({ phase, timer }: PomodoroSession): string {
   const label = PHASE_LABELS[phase];
   switch (timer.state) {
@@ -44,6 +47,21 @@ function announcement({ phase, timer }: PomodoroSession): string {
     default:
       return `${label}，已設定 ${timer.selectedMinutes} 分鐘`;
   }
+}
+
+function useHasElapsed(active: boolean, delay: number): boolean {
+  const [elapsed, setElapsed] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    const timeout = window.setTimeout(() => setElapsed(true), delay);
+    return () => {
+      window.clearTimeout(timeout);
+      setElapsed(false);
+    };
+  }, [active, delay]);
+  return active && elapsed;
 }
 
 export function PomodoroTimerPage() {
@@ -75,7 +93,11 @@ export function PomodoroTimerPage() {
     }
   };
 
-  useWakeLock(preferences.keepAwakeEnabled && state === 'running');
+  const ringing = state === 'finished';
+  const ringingTooLong = useHasElapsed(ringing, RINGING_AWAKE_LIMIT_MILLISECONDS);
+  const wakeLock = useWakeLock(
+    preferences.keepAwakeEnabled && (state === 'running' || (ringing && !ringingTooLong))
+  );
   useKeyboardShortcuts({
     onToggle: handlePrimaryAction,
     onReset: () => {
@@ -126,6 +148,7 @@ export function PomodoroTimerPage() {
         phase={session.phase}
         selectedMinutes={session.timer.selectedMinutes}
         endAt={session.timer.endAt}
+        wakeLock={wakeLock}
         upcomingPhase={upcomingPhase}
         upcomingMinutes={upcomingMinutes}
         onPresetChange={timer.setMinutes}
@@ -135,7 +158,7 @@ export function PomodoroTimerPage() {
       <FocusSummaryCard history={session.history} />
       <SettingsSheet
         open={settingsOpen}
-        alarmRinging={state === 'finished'}
+        alarmRinging={ringing}
         preferences={preferences}
         onClose={closeSettings}
       />

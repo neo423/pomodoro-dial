@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import type { WakeLockStatus } from '../device/useWakeLock';
 import { PHASE_LABELS, PHASE_PRESETS } from './phases';
 import type { TimerPhase, TimerState } from './timer.types';
 
@@ -7,6 +8,7 @@ interface TimerPanelProps {
   phase: TimerPhase;
   selectedMinutes: number;
   endAt: number | null;
+  wakeLock: WakeLockStatus;
   upcomingPhase: TimerPhase;
   upcomingMinutes: number;
   onPresetChange: (minutes: number) => void;
@@ -38,6 +40,7 @@ export const TimerPanel = memo(function TimerPanel({
   phase,
   selectedMinutes,
   endAt,
+  wakeLock,
   upcomingPhase,
   upcomingMinutes,
   onPresetChange,
@@ -63,6 +66,21 @@ export const TimerPanel = memo(function TimerPanel({
               </button>
             ))}
           </div>
+        ) : null}
+        {state === 'running' && (wakeLock === 'held' || wakeLock === 'blocked') ? (
+          <p className="awake-status" data-status={wakeLock}>
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              {wakeLock === 'held' ? (
+                <>
+                  <circle cx="9" cy="9" r="2.8" />
+                  <path d="M9 2.6v1.3M9 14.1v1.3M2.6 9h1.3M14.1 9h1.3M4.5 4.5l.9.9M12.6 12.6l.9.9M13.5 4.5l-.9.9M5.4 12.6l-.9.9" />
+                </>
+              ) : (
+                <path d="M9 2.8 16 15H2zM9 7.4v3.4M9 12.9v.1" />
+              )}
+            </svg>
+            {wakeLock === 'held' ? '螢幕保持開啟' : '無法保持螢幕開啟，可能會自動鎖定'}
+          </p>
         ) : null}
         {state === 'paused' ? (
           <button className="pill-button" type="button" aria-label="重設計時器" onClick={onReset}>
