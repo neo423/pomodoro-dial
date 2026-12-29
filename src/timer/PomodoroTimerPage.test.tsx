@@ -42,7 +42,7 @@ describe('PomodoroTimerPage', () => {
   it('shows the default 25 minute idle state', () => {
     render(<PomodoroTimerPage />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Pomodoro Dial' })).toHaveClass(
+    expect(screen.getByRole('heading', { level: 1, name: '番茄轉一刻' })).toHaveClass(
       'sr-only'
     );
     const startButton = screen.getByRole('button', { name: '開始倒數' });

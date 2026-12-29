@@ -15,7 +15,7 @@ import { TimerPanel } from './TimerPanel';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { useTimer } from './useTimer';
 
-const APP_NAME = 'Pomodoro Dial';
+const APP_NAME = '番茄轉一刻';
 
 /** An unattended alarm must not keep the screen on until the battery is empty. */
 const RINGING_AWAKE_LIMIT_MILLISECONDS = 5 * 60_000;

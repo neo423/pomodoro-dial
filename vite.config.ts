@@ -14,9 +14,9 @@ export function resolvePublicBase(command: 'serve' | 'build', mode: string): str
 
 export function createPwaManifest(publicBase: string) {
   return {
-    name: 'Pomodoro Dial',
-    short_name: 'Pomodoro',
-    description: '以機械圓盤設定與專注的番茄倒數計時器',
+    name: '番茄轉一刻',
+    short_name: '番茄轉一刻',
+    description: '番茄轉一刻（Pomodoro Dial）：轉動機械圓盤設定時間的番茄鐘',
     theme_color: '#f3f1ec',
     background_color: '#f3f1ec',
     display: 'standalone' as const,

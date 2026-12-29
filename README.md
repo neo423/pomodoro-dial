@@ -1,4 +1,4 @@
-# Pomodoro Dial
+# 番茄轉一刻 Pomodoro Dial
 
 A tactile, mechanical-inspired Pomodoro timer PWA with a premium dial interface.
 
