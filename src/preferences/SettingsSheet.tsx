@@ -19,9 +19,8 @@ import { COLORWAYS } from './preferences';
 import type { ThemeMode } from './preferences';
 import type { PreferencesController } from './usePreferences';
 
-/** Demo: points at the unpublished form. Before release this becomes https://kuanyu.app/feedback?work=pomodoro */
-const FEEDBACK_URL =
-  'https://claude-project-thread-pfash6.kuanyu-home.pages.dev/feedback?work=pomodoro';
+/** Feedback form on the studio site, with this app already selected. */
+const FEEDBACK_URL = 'https://kuanyu.app/feedback?work=pomodoro';
 
 const THEME_OPTIONS: ReadonlyArray<{ mode: ThemeMode; label: string }> = [
   { mode: 'light', label: '淺色' },
