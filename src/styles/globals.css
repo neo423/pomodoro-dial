@@ -1220,3 +1220,51 @@ button,
     opacity: 0.25;
   }
 }
+
+/* ---------- iPhone full bleed ---------- */
+
+/*
+ * public/full-bleed.js marks <html> and measures the bars: --above and --below are the parts
+ * behind the status bar and the address bar, --screen is the part in between.
+ */
+html.in-tab body {
+  min-height: calc(var(--above) + var(--screen) + var(--below));
+  padding-block: var(--above) var(--below);
+  background-attachment: scroll;
+}
+
+html.in-tab .pomodoro-page {
+  min-height: var(--screen);
+  overflow: visible;
+}
+
+html.in-tab .pomodoro-page[data-state='finished']::before {
+  position: absolute;
+  inset: calc(-1 * var(--above)) 0 calc(-1 * var(--below));
+}
+
+/* Nothing to scroll: a drag must not move the page away from its resting place. */
+html.one-screen,
+html.one-screen body {
+  touch-action: pinch-zoom;
+}
+
+/*
+ * Home Screen icon: iOS starts the page below the status bar and fills that strip with the
+ * color of a fixed element at the top edge. This one declares the color without painting it.
+ */
+html.from-home {
+  background: var(--page-top);
+}
+
+html.from-home body::before {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 12px;
+  background-color: var(--page-top);
+  -webkit-background-clip: text;
+  background-clip: text;
+  content: '';
+  pointer-events: none;
+}

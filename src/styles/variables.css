@@ -8,7 +8,8 @@
 
   /* Page */
   --background: #f3f1ec;
-  --page-surface: linear-gradient(170deg, #fbfaf6 0%, #f3f1ec 45%, #e6e1d6 100%);
+  --page-top: #fbfaf6;
+  --page-surface: linear-gradient(170deg, var(--page-top) 0%, #f3f1ec 45%, #e6e1d6 100%);
   --glow-strength: 16%;
   --text-primary: #292925;
   --text-secondary: #625f58;
@@ -90,6 +91,7 @@
   color-scheme: dark;
 
   --background: #000000;
+  --page-top: #000000;
   --page-surface: #000000;
   --glow-strength: 20%;
   --text-primary: #f5f5f3;
