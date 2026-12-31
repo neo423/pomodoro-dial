@@ -19,6 +19,10 @@ import { COLORWAYS } from './preferences';
 import type { ThemeMode } from './preferences';
 import type { PreferencesController } from './usePreferences';
 
+/** Demo: points at the unpublished form. Before release this becomes https://kuanyu.app/?work=pomodoro#feedback */
+const FEEDBACK_URL =
+  'https://claude-project-thread-pfash6.kuanyu-home.pages.dev/?work=pomodoro#feedback';
+
 const THEME_OPTIONS: ReadonlyArray<{ mode: ThemeMode; label: string }> = [
   { mode: 'light', label: '淺色' },
   { mode: 'dark', label: '純黑' },
@@ -294,6 +298,28 @@ export function SettingsSheet({ open, alarmRinging, preferences, onClose }: Sett
             />
           ) : null}
         </div>
+
+        <a
+          className="setting-row feedback-row"
+          href={FEEDBACK_URL}
+          target="_blank"
+          rel="noopener"
+        >
+          <span className="setting-row__icon">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M3 4.2h12v8H8.4L5.4 14.8v-2.6H3z" />
+            </svg>
+          </span>
+          <span className="setting-row__text">
+            <span>說說感想</span>
+            <span className="setting-row__description">喜歡哪裡、哪裡可以更好，寫一句話就夠了</span>
+          </span>
+          <span className="setting-row__icon">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="m7 4.5 4.5 4.5L7 13.5" />
+            </svg>
+          </span>
+        </a>
 
         {vibrationSupported ? null : (
           <p className="settings-sheet__note">
